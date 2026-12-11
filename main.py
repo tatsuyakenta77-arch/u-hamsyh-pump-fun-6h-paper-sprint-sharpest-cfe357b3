@@ -146,23 +146,24 @@ def entry_orders(state, batch, touched):
         if curve is None or curve.complete or price is None:
             continue
         net, buyers = flow_stats(coin, slot)
-        if probe:
-            if curve.real_quote_reserves < PROBE_MIN_RESERVE or net < PROBE_MIN_FLOW:
-                continue
-            stake = PROBE_STAKE
+        momentum = (
+            coin.first_price > 0
+            and price / coin.first_price >= MIN_RATIO
+            and price >= MIN_PEAK_FRACTION * coin.peak_price
+            and MIN_REAL_RESERVE <= curve.real_quote_reserves <= MAX_REAL_RESERVE
+            and net >= MIN_NET_FLOW
+            and buyers >= MIN_BUYERS
+        )
+        if momentum:
+            stake, floor = STAKE, MIN_STAKE
+        elif probe and curve.real_quote_reserves >= PROBE_MIN_RESERVE \
+                and net >= PROBE_MIN_FLOW:
+            stake, floor = PROBE_STAKE, PROBE_STAKE * 3 // 4
         else:
-            if coin.first_price <= 0 or price / coin.first_price < MIN_RATIO:
-                continue
-            if price < MIN_PEAK_FRACTION * coin.peak_price:
-                continue
-            if not (MIN_REAL_RESERVE <= curve.real_quote_reserves <= MAX_REAL_RESERVE):
-                continue
-            if net < MIN_NET_FLOW or buyers < MIN_BUYERS:
-                continue
-            stake = STAKE
+            continue
         cap = state.max_buy_lamports(mint)
         amount = min(stake, cap * 9 // 10)
-        if amount < MIN_STAKE or free < amount + tx:
+        if amount < floor or free < amount + tx:
             continue
         orders.append({"side": "buy", "mint": mint, "quote_lamports": amount,
                        "max_slippage_bps": BUY_SLIPPAGE_BPS})
