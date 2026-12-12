@@ -36,9 +36,9 @@ MAX_REAL_RESERVE = 60 * SOL
 BUY_SLIPPAGE_BPS = 250
 
 # --- sizing / risk ----------------------------------------------------------
-STAKE = SOL // 4           # 0.25 SOL per entry
+STAKE = SOL // 2           # 0.5 SOL per entry (harness cap usually binds first)
 MIN_STAKE = 3 * SOL // 100  # 0.03 SOL floor, still above the 0.01 guardrail
-STOP_LOSS = 0.92           # exit at -8% of cost (mark value)
+STOP_LOSS = 0.88           # exit at -12% of cost; tighter stops shake out noise
 TRAIL_ARM = 1.15           # trailing stop arms at +15%
 TRAIL_GAP = 0.92           # ... and exits 8% below the best mark
 TAKE_PROFIT = 4.0          # +300%
